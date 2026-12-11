@@ -1,0 +1,66 @@
+@model SafetyPlatform.Services.ReportBundle
+@{ ViewData["Title"] = "Reports & Analytics"; }
+<h2><i class="bi bi-bar-chart-line"></i> Reports &amp; Analytics</h2>
+
+<div class="card shadow-sm mt-3">
+    <div class="card-header d-flex justify-content-between"><strong>Monthly incident report</strong>
+        <a class="btn btn-sm btn-danger" asp-action="Pdf" asp-route-type="monthly"><i class="bi bi-file-earmark-pdf"></i> PDF</a></div>
+    <div class="card-body"><canvas id="trendChart" height="90"></canvas></div>
+    <div class="table-responsive"><table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Month</th><th>Total</th><th>Low</th><th>Medium</th><th>High</th><th>Critical</th></tr></thead>
+        <tbody>
+        @foreach (var m in Model.Monthly)
+        {
+            <tr><td>@m.Month</td><td><strong>@m.Total</strong></td><td>@m.Low</td><td>@m.Medium</td><td>@m.High</td><td>@m.Critical</td></tr>
+        }
+        </tbody></table></div>
+</div>
+
+<div class="card shadow-sm mt-3">
+    <div class="card-header d-flex justify-content-between"><strong>Accident trends</strong>
+        <a class="btn btn-sm btn-danger" asp-action="Pdf" asp-route-type="trends"><i class="bi bi-file-earmark-pdf"></i> PDF</a></div>
+    <div class="card-body text-muted">Month-by-month totals and serious incidents (High + Critical) with increasing / decreasing indicator - see the PDF export and the chart above.</div>
+</div>
+
+<div class="card shadow-sm mt-3">
+    <div class="card-header d-flex justify-content-between"><strong>Department-wise safety compliance</strong>
+        <a class="btn btn-sm btn-danger" asp-action="Pdf" asp-route-type="departments"><i class="bi bi-file-earmark-pdf"></i> PDF</a></div>
+    <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Department</th><th>Incidents</th><th>Inspection score</th><th>PPE pass rate</th><th>Overall</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach (var d in Model.Departments)
+        {
+            <tr><td>@d.Department</td><td>@d.Incidents</td><td>@d.InspectionScore%</td><td>@d.PpePassRate%</td><td class="fw-bold">@d.Overall%</td>
+                <td><span class="badge @(d.Status == "Pass" ? "bg-success" : d.Status == "Fail" ? "bg-danger" : "bg-secondary")">@d.Status</span></td></tr>
+        }
+        </tbody></table>
+</div>
+
+<div class="card shadow-sm mt-3 mb-4">
+    <div class="card-header d-flex justify-content-between"><strong>Employee safety violations</strong>
+        <a class="btn btn-sm btn-danger" asp-action="Pdf" asp-route-type="violations"><i class="bi bi-file-earmark-pdf"></i> PDF</a></div>
+    <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Employee</th><th>Department</th><th>Violations</th><th>Last</th><th>Missing PPE</th></tr></thead>
+        <tbody>
+        @foreach (var v in Model.Violations)
+        {
+            <tr><td>@v.EmployeeCode - @v.Worker</td><td>@v.Department</td><td>@v.Violations</td><td>@v.Last.ToString("dd MMM yyyy")</td><td>@v.Items</td></tr>
+        }
+        @if (!Model.Violations.Any()) { <tr><td colspan="5" class="text-muted text-center">No violations.</td></tr> }
+        </tbody></table>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Monthly.Select(m => m.Month)));
+        new Chart(document.getElementById('trendChart'), {
+            type: 'line',
+            data: { labels: labels, datasets: [
+                { label: 'Total incidents', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Monthly.Select(m => m.Total))), borderColor: '#0d6efd', tension: .3 },
+                { label: 'Serious (High + Critical)', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Monthly.Select(m => m.High + m.Critical))), borderColor: '#dc3545', tension: .3 }
+            ] },
+            options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    </script>
+}

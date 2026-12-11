@@ -1,0 +1,43 @@
+@model WorkerProfileViewModel
+@{ ViewData["Title"] = Model.Worker.FullName; var w = Model.Worker; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@w.FullName <small class="text-muted">@w.EmployeeCode</small></h2>
+    <div><a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@w.Id">Edit</a> <a class="btn btn-light" asp-action="Index">Back</a></div>
+</div>
+<div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-3">Designation</dt><dd class="col-sm-9">@w.Designation</dd>
+    <dt class="col-sm-3">Department</dt><dd class="col-sm-9">@w.Department?.Name</dd>
+    <dt class="col-sm-3">Work location</dt><dd class="col-sm-9">@w.WorkLocation</dd>
+    <dt class="col-sm-3">Joined</dt><dd class="col-sm-9">@w.JoinDate.ToString("dd MMM yyyy")</dd>
+    <dt class="col-sm-3">Certification</dt><dd class="col-sm-9">@(w.TrainingCertified ? "Certified" : "Not certified") @(w.CertificationExpiry.HasValue ? "(expires " + w.CertificationExpiry.Value.ToString("dd MMM yyyy") + ")" : "")</dd>
+</dl></div></div>
+
+<div class="row g-3">
+    <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header fw-bold">Safety training records</div>
+        <table class="table mb-0"><thead><tr><th>Course</th><th>Date</th><th>Result</th><th>Expiry</th></tr></thead><tbody>
+        @foreach (var a in Model.Training)
+        {
+            <tr><td>@a.TrainingSession?.Title</td><td>@a.TrainingSession?.ScheduledOn.ToString("dd MMM yyyy")</td>
+                <td>@(a.Passed ? "Completed" : a.Attended ? "Failed" : "Pending / absent")</td>
+                <td>@(a.ExpiryDate.HasValue ? a.ExpiryDate.Value.ToString("dd MMM yyyy") : "-")</td></tr>
+        }
+        @if (!Model.Training.Any()) { <tr><td colspan="4" class="text-muted text-center">No training records.</td></tr> }
+        </tbody></table></div></div>
+    <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header fw-bold">PPE checks</div>
+        <table class="table mb-0"><thead><tr><th>Date</th><th>Result</th><th>Missing</th></tr></thead><tbody>
+        @foreach (var p in Model.PpeChecks)
+        {
+            <tr><td>@p.CheckDate.ToString("dd MMM yyyy")</td><td><span class="badge @(p.IsPass ? "bg-success" : "bg-danger")">@p.Result</span></td><td>@p.MissingItems</td></tr>
+        }
+        @if (!Model.PpeChecks.Any()) { <tr><td colspan="3" class="text-muted text-center">No PPE checks.</td></tr> }
+        </tbody></table></div></div>
+    <div class="col-12"><div class="card shadow-sm"><div class="card-header fw-bold">Incident involvement</div>
+        <table class="table mb-0"><thead><tr><th>Date</th><th>Incident</th><th>Severity</th><th>Status</th></tr></thead><tbody>
+        @foreach (var i in Model.Incidents)
+        {
+            <tr><td>@i.IncidentDate.ToString("dd MMM yyyy")</td><td><a asp-controller="Incidents" asp-action="Details" asp-route-id="@i.Id">@i.Title</a></td>
+                <td><span class="badge @UiHelpers.SeverityClass(i.Severity)">@i.Severity</span></td><td>@i.Status</td></tr>
+        }
+        @if (!Model.Incidents.Any()) { <tr><td colspan="4" class="text-muted text-center">No incidents.</td></tr> }
+        </tbody></table></div></div>
+</div>

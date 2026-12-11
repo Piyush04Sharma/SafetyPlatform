@@ -1,0 +1,9 @@
+body { background: #f4f6f9; }
+.bg-orange { background-color: #fd7e14; }
+.navbar-brand span { color: #ffc107; }
+.kpi-card { border-left: 5px solid #0d6efd; }
+.kpi-card.danger { border-left-color: #dc3545; }
+.kpi-card.warning { border-left-color: #ffc107; }
+.kpi-card.success { border-left-color: #198754; }
+.kpi-value { font-size: 2rem; font-weight: 700; }
+footer { font-size: .85rem; }

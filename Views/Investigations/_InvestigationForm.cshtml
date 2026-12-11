@@ -1,0 +1,18 @@
+@model Investigation
+@using Microsoft.AspNetCore.Mvc.Rendering
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-md-5"><label asp-for="InvestigatorUserId" class="form-label"></label>
+        <select asp-for="InvestigatorUserId" class="form-select" asp-items="(SelectList)ViewBag.Officers"><option value="">-- Assign officer --</option></select>
+        <span asp-validation-for="InvestigatorUserId" class="text-danger"></span></div>
+    <div class="col-md-3"><label asp-for="DueDate" class="form-label"></label><input asp-for="DueDate" type="date" class="form-control" /><span asp-validation-for="DueDate" class="text-danger"></span></div>
+    @if (ViewData["ShowStatus"] is true)
+    {
+        <div class="col-md-4"><label asp-for="Status" class="form-label"></label><select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<InvestigationStatus>()"></select></div>
+    }
+    <div class="col-12"><label asp-for="RootCause" class="form-label"></label><textarea asp-for="RootCause" rows="3" class="form-control"></textarea></div>
+    <div class="col-12"><label asp-for="ContributingFactors" class="form-label"></label><textarea asp-for="ContributingFactors" rows="2" class="form-control"></textarea></div>
+    <div class="col-md-4"><label asp-for="ResponsibleParty" class="form-label"></label><input asp-for="ResponsibleParty" class="form-control" /></div>
+    <div class="col-md-8"><label asp-for="ResponsibilityFinding" class="form-label"></label><textarea asp-for="ResponsibilityFinding" rows="2" class="form-control"></textarea></div>
+    <div class="col-12"><label asp-for="CorrectiveAction" class="form-label"></label><textarea asp-for="CorrectiveAction" rows="2" class="form-control"></textarea></div>
+</div>

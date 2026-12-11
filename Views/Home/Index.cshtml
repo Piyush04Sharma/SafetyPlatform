@@ -1,0 +1,85 @@
+@model DashboardViewModel
+@{
+    var maxSev = Math.Max(1, Model.BySeverity.Values.DefaultIfEmpty(0).Max());
+    var maxDept = Math.Max(1, Model.ByDepartment.Values.DefaultIfEmpty(0).Max());
+    bool staff = User.IsInRole("Admin") || User.IsInRole("SafetyOfficer");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-speedometer2"></i> Safety Dashboard</h2>
+    <a class="btn btn-danger" asp-controller="Incidents" asp-action="Create"><i class="bi bi-exclamation-triangle"></i> Report Incident</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card kpi-card shadow-sm"><div class="card-body">
+        <div class="text-muted">Total employees</div><div class="kpi-value">@Model.TotalEmployees</div></div></div></div>
+    <div class="col-md-3"><div class="card kpi-card shadow-sm"><div class="card-body">
+        <div class="text-muted">Total incidents</div><div class="kpi-value">@Model.TotalIncidents <small class="text-muted fs-6">(@Model.OpenIncidents open)</small></div></div></div></div>
+    <div class="col-md-3"><div class="card kpi-card warning shadow-sm"><div class="card-body">
+        <div class="text-muted">Pending investigations</div><div class="kpi-value">@Model.PendingInvestigations <small class="text-danger fs-6">(@Model.OverdueInvestigations overdue)</small></div></div></div></div>
+    <div class="col-md-3"><div class="card kpi-card success shadow-sm"><div class="card-body">
+        <div class="text-muted">Safety compliance</div><div class="kpi-value @UiHelpers.ScoreClass(Model.CompliancePercent)">@Model.CompliancePercent%</div>
+        <small class="text-muted">Inspections @Model.AvgInspectionScore% | PPE @Model.PpePassRate%</small></div></div></div>
+    <div class="col-md-3"><div class="card kpi-card success shadow-sm"><div class="card-body">
+        <div class="text-muted">Days since serious incident</div><div class="kpi-value">@Model.DaysSinceSeriousIncident</div></div></div></div>
+    <div class="col-md-3"><div class="card kpi-card danger shadow-sm"><div class="card-body">
+        <div class="text-muted">Critical incidents</div><div class="kpi-value">@Model.CriticalIncidents</div></div></div></div>
+    <div class="col-md-3"><div class="card kpi-card warning shadow-sm"><div class="card-body">
+        <div class="text-muted">CAPA actions pending</div><div class="kpi-value">@Model.PendingCapa</div></div></div></div>
+    <div class="col-md-3"><div class="card kpi-card warning shadow-sm"><div class="card-body">
+        <div class="text-muted">Training expiring / missing</div><div class="kpi-value">@Model.ExpiringCertifications</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-8"><div class="card shadow-sm h-100"><div class="card-header fw-bold">Monthly incident reports (last 6 months)</div>
+        <div class="card-body"><canvas id="monthChart" height="110"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="card shadow-sm h-100"><div class="card-header fw-bold">Incidents by severity</div><div class="card-body">
+        @foreach (var s in Model.BySeverity)
+        {
+            <div class="mb-2"><div class="d-flex justify-content-between"><span>@s.Key</span><strong>@s.Value</strong></div>
+                <div class="progress"><div class="progress-bar" style="width:@(s.Value * 100 / maxSev)%"></div></div></div>
+        }
+    </div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100"><div class="card-header fw-bold">Incidents by department</div><div class="card-body">
+            @foreach (var d in Model.ByDepartment)
+            {
+                <div class="mb-2"><div class="d-flex justify-content-between"><span>@d.Key</span><strong>@d.Value</strong></div>
+                    <div class="progress"><div class="progress-bar bg-warning" style="width:@(d.Value * 100 / maxDept)%"></div></div></div>
+            }
+            @if (!Model.ByDepartment.Any()) { <p class="text-muted">No data yet.</p> }
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100"><div class="card-header fw-bold">Recent incidents</div>
+        <table class="table table-hover mb-0">
+            <tbody>
+            @foreach (var i in Model.Recent)
+            {
+                <tr>
+                    <td><a asp-controller="Incidents" asp-action="Details" asp-route-id="@i.Id">@i.Title</a><br /><small class="text-muted">@i.Department?.Name - @i.IncidentDate.ToString("dd MMM yyyy")</small></td>
+                    <td><span class="badge @UiHelpers.SeverityClass(i.Severity)">@i.Severity</span></td>
+                    <td><span class="badge @UiHelpers.StatusClass(i.Status)">@i.Status</span></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('monthChart'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthLabels)),
+                datasets: [{ label: 'Incidents', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthCounts)), backgroundColor: '#dc3545' }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    </script>
+}

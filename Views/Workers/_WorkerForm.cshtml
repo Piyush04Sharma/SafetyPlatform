@@ -1,0 +1,15 @@
+@model Worker
+@using Microsoft.AspNetCore.Mvc.Rendering
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-md-4"><label asp-for="EmployeeCode" class="form-label"></label><input asp-for="EmployeeCode" class="form-control" /><span asp-validation-for="EmployeeCode" class="text-danger"></span></div>
+    <div class="col-md-8"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Designation" class="form-label"></label><input asp-for="Designation" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="WorkLocation" class="form-label"></label><input asp-for="WorkLocation" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="DepartmentId" class="form-label"></label>
+        <select asp-for="DepartmentId" class="form-select" asp-items="(SelectList)ViewBag.Departments"><option value="">-- Select --</option></select>
+        <span asp-validation-for="DepartmentId" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="JoinDate" class="form-label"></label><input asp-for="JoinDate" type="date" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="CertificationExpiry" class="form-label"></label><input asp-for="CertificationExpiry" type="date" class="form-control" /></div>
+    <div class="col-md-4 d-flex align-items-end"><div class="form-check"><input asp-for="TrainingCertified" class="form-check-input" /><label asp-for="TrainingCertified" class="form-check-label"></label></div></div>
+</div>

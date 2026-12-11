@@ -1,0 +1,12 @@
+@model CapaAction
+@{ ViewData["Title"] = "New Corrective Action"; }
+<h2>New Corrective / Preventive Action</h2>
+<p class="text-muted">Incident: <strong>@ViewBag.IncidentTitle</strong></p>
+<div class="card shadow-sm"><div class="card-body">
+    <form asp-action="Create" method="post">
+        <input type="hidden" asp-for="InvestigationId" />
+        <partial name="_CapaForm" model="Model" />
+        <div class="mt-4"><button class="btn btn-primary">Create action</button> <a class="btn btn-light" asp-controller="Investigations" asp-action="Details" asp-route-id="@Model.InvestigationId">Cancel</a></div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

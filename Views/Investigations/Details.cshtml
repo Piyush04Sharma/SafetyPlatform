@@ -1,0 +1,84 @@
+@model Investigation
+@{
+    ViewData["Title"] = "Investigation #" + Model.Id;
+    var evidence = (List<Evidence>)ViewBag.Evidence;
+}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2>Investigation: @Model.Incident?.Title</h2>
+    <div>
+        <a class="btn btn-danger" asp-action="Report" asp-route-id="@Model.Id"><i class="bi bi-file-earmark-pdf"></i> Download report (PDF)</a>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Update</a>
+        <a class="btn btn-light" asp-action="Index">Back</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7"><div class="card shadow-sm h-100"><div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Incident</dt><dd class="col-sm-8"><a asp-controller="Incidents" asp-action="Details" asp-route-id="@Model.IncidentId">#@Model.IncidentId</a> - @Model.Incident?.Department?.Name, @Model.Incident?.Location</dd>
+            <dt class="col-sm-4">Officer</dt><dd class="col-sm-8">@Model.Investigator</dd>
+            <dt class="col-sm-4">Status / due</dt><dd class="col-sm-8">@Model.Status - due @Model.DueDate.ToString("dd MMM yyyy")</dd>
+            <dt class="col-sm-4">Root cause</dt><dd class="col-sm-8">@(Model.RootCause ?? "-")</dd>
+            <dt class="col-sm-4">Contributing factors</dt><dd class="col-sm-8">@(Model.ContributingFactors ?? "-")</dd>
+            <dt class="col-sm-4">Responsible party</dt><dd class="col-sm-8">@(Model.ResponsibleParty ?? "-")</dd>
+            <dt class="col-sm-4">Responsibility finding</dt><dd class="col-sm-8">@(Model.ResponsibilityFinding ?? "-")</dd>
+            <dt class="col-sm-4">Summary of actions</dt><dd class="col-sm-8">@(Model.CorrectiveAction ?? "-")</dd>
+        </dl>
+    </div></div></div>
+
+    <div class="col-lg-5"><div class="card shadow-sm h-100"><div class="card-header fw-bold">Investigation evidence (@evidence.Count)</div>
+        <ul class="list-group list-group-flush">
+        @foreach (var e in evidence)
+        {
+            <li class="list-group-item"><a asp-controller="Evidence" asp-action="Download" asp-route-id="@e.Id" target="_blank">@e.FileName</a>
+                <small class="text-muted">@e.UploadedOn.ToString("dd MMM yyyy")</small></li>
+        }
+        @if (!evidence.Any()) { <li class="list-group-item text-muted">No files yet.</li> }
+        </ul>
+        <div class="card-body border-top">
+            <form asp-controller="Evidence" asp-action="Upload" method="post" enctype="multipart/form-data" class="row g-2">
+                <input type="hidden" name="incidentId" value="@Model.IncidentId" />
+                <input type="hidden" name="investigationId" value="@Model.Id" />
+                <div class="col-8"><input type="file" name="files" class="form-control" multiple accept=".jpg,.jpeg,.png,.pdf" /></div>
+                <div class="col-4"><button class="btn btn-primary w-100">Upload</button></div>
+            </form>
+        </div></div></div>
+
+    <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header fw-bold">Witness statements</div>
+        <ul class="list-group list-group-flush">
+        @foreach (var w in Model.WitnessStatements)
+        {
+            <li class="list-group-item">
+                <div class="d-flex justify-content-between"><strong>@w.WitnessName <small class="text-muted">@w.Designation</small></strong>
+                    <form asp-action="DeleteWitness" method="post" onsubmit="return confirm('Delete statement?');">
+                        <input type="hidden" name="id" value="@w.Id" /><input type="hidden" name="investigationId" value="@Model.Id" />
+                        <button class="btn btn-sm btn-outline-danger py-0">x</button></form></div>
+                <div>@w.Statement</div><small class="text-muted">@w.StatementDate.ToString("dd MMM yyyy HH:mm")</small>
+            </li>
+        }
+        @if (!Model.WitnessStatements.Any()) { <li class="list-group-item text-muted">No statements recorded.</li> }
+        </ul>
+        <div class="card-body border-top">
+            <form asp-action="AddWitness" method="post" class="row g-2">
+                <input type="hidden" name="InvestigationId" value="@Model.Id" />
+                <div class="col-md-6"><input name="WitnessName" class="form-control" placeholder="Witness name" required /></div>
+                <div class="col-md-6"><input name="Designation" class="form-control" placeholder="Designation" /></div>
+                <div class="col-12"><textarea name="Statement" class="form-control" rows="2" placeholder="Statement" required></textarea></div>
+                <div class="col-12"><button class="btn btn-primary btn-sm">Add statement</button></div>
+            </form>
+        </div></div></div>
+
+    <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header d-flex justify-content-between fw-bold">Corrective &amp; preventive actions
+            <a class="btn btn-sm btn-primary" asp-controller="Capa" asp-action="Create" asp-route-investigationId="@Model.Id">+ Add action</a></div>
+        <ul class="list-group list-group-flush">
+        @foreach (var c in Model.CapaActions)
+        {
+            <li class="list-group-item">
+                <a asp-controller="Capa" asp-action="Edit" asp-route-id="@c.Id">@c.Description</a><br />
+                <small class="text-muted">@c.AssignedTo?.FullName - due @c.DueDate.ToString("dd MMM yyyy")</small>
+                <span class="badge @(c.Status == CapaStatus.Verified ? "bg-success" : c.IsOverdue ? "bg-danger" : "bg-secondary")">@c.Status@(c.IsOverdue ? " (overdue)" : "")</span>
+            </li>
+        }
+        @if (!Model.CapaActions.Any()) { <li class="list-group-item text-muted">No actions yet.</li> }
+        </ul></div></div>
+</div>

@@ -1,0 +1,28 @@
+@model Inspection
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"] = "New Inspection"; }
+<h2>New Safety Inspection</h2>
+<div class="card shadow-sm"><div class="card-body">
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-4"><label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" class="form-select" asp-items="(SelectList)ViewBag.Departments"><option value="">-- Select --</option></select>
+            <span asp-validation-for="DepartmentId" class="text-danger"></span></div>
+        <div class="col-md-5"><label asp-for="InspectorName" class="form-label"></label><input asp-for="InspectorName" class="form-control" /><span asp-validation-for="InspectorName" class="text-danger"></span></div>
+        <div class="col-md-3"><label asp-for="InspectionDate" class="form-label"></label><input asp-for="InspectionDate" type="date" class="form-control" /></div>
+    </div>
+    <h5 class="mt-4">Compliance checklist</h5>
+    <div class="row">
+        <div class="col-md-6"><div class="form-check form-switch mb-2"><input asp-for="PpeCompliant" class="form-check-input" /><label asp-for="PpeCompliant" class="form-check-label"></label></div></div>
+        <div class="col-md-6"><div class="form-check form-switch mb-2"><input asp-for="FireExitsClear" class="form-check-input" /><label asp-for="FireExitsClear" class="form-check-label"></label></div></div>
+        <div class="col-md-6"><div class="form-check form-switch mb-2"><input asp-for="MachineGuarding" class="form-check-input" /><label asp-for="MachineGuarding" class="form-check-label"></label></div></div>
+        <div class="col-md-6"><div class="form-check form-switch mb-2"><input asp-for="EmergencyEquipment" class="form-check-input" /><label asp-for="EmergencyEquipment" class="form-check-label"></label></div></div>
+        <div class="col-md-6"><div class="form-check form-switch mb-2"><input asp-for="Housekeeping" class="form-check-input" /><label asp-for="Housekeeping" class="form-check-label"></label></div></div>
+        <div class="col-md-6"><div class="form-check form-switch mb-2"><input asp-for="SignageVisible" class="form-check-input" /><label asp-for="SignageVisible" class="form-check-label"></label></div></div>
+    </div>
+    <div class="mt-3"><label asp-for="Remarks" class="form-label"></label><textarea asp-for="Remarks" rows="3" class="form-control"></textarea></div>
+    <div class="mt-4"><button class="btn btn-primary" type="submit">Save inspection</button> <a class="btn btn-light" asp-action="Index">Cancel</a></div>
+</form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

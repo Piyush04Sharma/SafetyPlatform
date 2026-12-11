@@ -1,0 +1,32 @@
+@model IEnumerable<Inspection>
+@{ ViewData["Title"] = "Inspections"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-clipboard-check"></i> Safety Inspections</h2>
+    @if (User.IsInRole("Admin") || User.IsInRole("SafetyOfficer"))
+    {
+        <a class="btn btn-primary" asp-action="Create">+ New Inspection</a>
+    }
+</div>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>Date</th><th>Department</th><th>Inspector</th><th>PPE</th><th>Exits</th><th>Guarding</th><th>Emergency</th><th>Housekeeping</th><th>Signage</th><th>Score</th><th>Status</th><th>Remarks</th></tr></thead>
+    <tbody>
+    @foreach (var i in Model)
+    {
+        <tr>
+            <td>@i.InspectionDate.ToString("dd MMM yyyy")</td>
+            <td>@i.Department?.Name</td>
+            <td>@i.InspectorName</td>
+            @foreach (var ok in new[] { i.PpeCompliant, i.FireExitsClear, i.MachineGuarding, i.EmergencyEquipment, i.Housekeeping, i.SignageVisible })
+            {
+                <td>@if (ok) { <i class="bi bi-check-circle-fill text-success"></i> } else { <i class="bi bi-x-circle-fill text-danger"></i> }</td>
+            }
+            <td class="fw-bold @UiHelpers.ScoreClass(i.Score)">@i.Score.ToString("0")%</td>
+            <td><span class="badge @(i.Status == "Pass" ? "bg-success" : "bg-danger")">@i.Status</span></td>
+            <td>@i.Remarks</td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="12" class="text-center text-muted py-4">No inspections recorded.</td></tr> }
+    </tbody>
+</table>
+</div></div>

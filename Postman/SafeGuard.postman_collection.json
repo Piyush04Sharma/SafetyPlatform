@@ -1,0 +1,66 @@
+{
+  "info": {
+    "name": "SafeGuard Incident API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://localhost:5001" },
+    { "key": "apiKey", "value": "safety-api-key-123" }
+  ],
+  "item": [
+    {
+      "name": "GET all incidents",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/incidents" }
+    },
+    {
+      "name": "GET incidents (filtered)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/incidents?search=fire&severity=Critical" }
+    },
+    {
+      "name": "GET incident by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/incidents/1" }
+    },
+    {
+      "name": "GET by severity (attribute route)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/incidents/severity/High" }
+    },
+    {
+      "name": "POST create incident",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Slip on wet floor\",\n  \"description\": \"Worker slipped near the wash bay; no injury.\",\n  \"incidentDate\": \"2026-11-20T10:30:00\",\n  \"location\": \"Wash Bay\",\n  \"severity\": \"Low\",\n  \"departmentId\": 3,\n  \"workerId\": 3\n}"
+        },
+        "url": "{{baseUrl}}/api/incidents"
+      }
+    },
+    {
+      "name": "PUT update incident",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1,\n  \"title\": \"Hand laceration while operating press\",\n  \"description\": \"Updated description.\",\n  \"incidentDate\": \"2026-11-11T09:00:00\",\n  \"location\": \"Press Line 2\",\n  \"severity\": \"High\",\n  \"status\": \"UnderInvestigation\",\n  \"departmentId\": 1,\n  \"workerId\": 1\n}"
+        },
+        "url": "{{baseUrl}}/api/incidents/1"
+      }
+    },
+    {
+      "name": "DELETE incident",
+      "request": {
+        "method": "DELETE",
+        "header": [ { "key": "X-Api-Key", "value": "{{apiKey}}" } ],
+        "url": "{{baseUrl}}/api/incidents/5"
+      }
+    }
+  ]
+}

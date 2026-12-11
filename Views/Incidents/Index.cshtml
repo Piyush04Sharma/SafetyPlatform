@@ -1,0 +1,47 @@
+@model IEnumerable<Incident>
+@{ ViewData["Title"] = "Incidents"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-exclamation-triangle"></i> Incident Register</h2>
+    <a class="btn btn-danger" asp-action="Create">+ Report Incident</a>
+</div>
+
+@if (ViewData["LastViewed"] is string last)
+{
+    <div class="alert alert-light border py-2"><i class="bi bi-clock-history"></i> Last viewed this session: <strong>@last</strong></div>
+}
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search title, location, description..." /></div>
+    <div class="col-md-3"><select name="severity" class="form-select" asp-items="Html.GetEnumSelectList<IncidentSeverity>()"><option value="">All severities</option></select></div>
+    <div class="col-md-3"><select name="status" class="form-select" asp-items="Html.GetEnumSelectList<IncidentStatus>()"><option value="">All statuses</option></select></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+</form>
+
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>#</th><th>Title</th><th>Department</th><th>Worker</th><th>Date</th><th>Severity</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var i in Model)
+    {
+        <tr>
+            <td>@i.Id</td>
+            <td>@i.Title</td>
+            <td>@i.Department?.Name</td>
+            <td>@(i.Worker?.FullName ?? "-")</td>
+            <td>@i.IncidentDate.ToString("dd MMM yyyy HH:mm")</td>
+            <td><span class="badge @UiHelpers.SeverityClass(i.Severity)">@i.Severity</span></td>
+            <td><span class="badge @UiHelpers.StatusClass(i.Status)">@i.Status</span></td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@i.Id">View</a>
+                @if (User.IsInRole("Admin") || User.IsInRole("SafetyOfficer"))
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@i.Id">Edit</a>
+                }
+            </td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">No incidents found.</td></tr> }
+    </tbody>
+</table>
+</div></div>

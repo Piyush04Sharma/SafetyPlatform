@@ -1,0 +1,75 @@
+@model Incident
+@{ ViewData["Title"] = "Incident #" + Model.Id; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.Title</h2>
+    <div>
+        @if (User.IsInRole("Admin") || User.IsInRole("SafetyOfficer"))
+        {
+            <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+            <a class="btn btn-primary" asp-controller="Investigations" asp-action="Create" asp-route-incidentId="@Model.Id">Open Investigation</a>
+        }
+        <a class="btn btn-light" asp-action="Index">Back</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-8"><div class="card shadow-sm"><div class="card-body">
+        <p class="mb-3">@Model.Description</p>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Date &amp; time</dt><dd class="col-sm-8">@Model.IncidentDate.ToString("dd MMM yyyy HH:mm")</dd>
+            <dt class="col-sm-4">Location</dt><dd class="col-sm-8">@Model.Location</dd>
+            <dt class="col-sm-4">Department</dt><dd class="col-sm-8">@Model.Department?.Name</dd>
+            <dt class="col-sm-4">Affected worker</dt><dd class="col-sm-8">@(Model.Worker?.FullName ?? "-")</dd>
+            <dt class="col-sm-4">Reported by</dt><dd class="col-sm-8">@(Model.ReportedBy?.FullName ?? "-")</dd>
+            <dt class="col-sm-4">Severity</dt><dd class="col-sm-8"><span class="badge @UiHelpers.SeverityClass(Model.Severity)">@Model.Severity</span></dd>
+            <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><span class="badge @UiHelpers.StatusClass(Model.Status)">@Model.Status</span></dd>
+        </dl>
+    </div></div></div>
+
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-header fw-bold">Investigations</div>
+        <ul class="list-group list-group-flush">
+        @foreach (var inv in Model.Investigations)
+        {
+            <li class="list-group-item">
+                <a asp-controller="Investigations" asp-action="Details" asp-route-id="@inv.Id"><strong>@inv.Investigator</strong></a> - @inv.Status<br />
+                <small class="text-muted">Due @inv.DueDate.ToString("dd MMM yyyy")</small>
+                @if (!string.IsNullOrWhiteSpace(inv.RootCause)) { <div class="small mt-1"><em>Root cause:</em> @inv.RootCause</div> }
+            </li>
+        }
+        @if (!Model.Investigations.Any()) { <li class="list-group-item text-muted">No investigation opened yet.</li> }
+        </ul></div></div>
+</div>
+
+<div class="card shadow-sm mt-3"><div class="card-header fw-bold"><i class="bi bi-paperclip"></i> Evidence (@Model.Evidences.Count)</div>
+    <ul class="list-group list-group-flush">
+    @foreach (var e in Model.Evidences)
+    {
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><a asp-controller="Evidence" asp-action="Download" asp-route-id="@e.Id" target="_blank">@e.FileName</a>
+                <small class="text-muted">uploaded @e.UploadedOn.ToString("dd MMM yyyy") by @e.UploadedBy</small></span>
+            @if (User.IsInRole("Admin") || User.IsInRole("SafetyOfficer"))
+            {
+                <form asp-controller="Evidence" asp-action="Delete" asp-route-id="@e.Id" method="post" onsubmit="return confirm('Remove file?');"><button class="btn btn-sm btn-outline-danger">Remove</button></form>
+            }
+        </li>
+    }
+    @if (!Model.Evidences.Any()) { <li class="list-group-item text-muted">No evidence uploaded.</li> }
+    </ul>
+    @if (User.IsInRole("Admin") || User.IsInRole("SafetyOfficer"))
+    {
+        <div class="card-body border-top">
+            <form asp-controller="Evidence" asp-action="Upload" method="post" enctype="multipart/form-data" class="row g-2">
+                <input type="hidden" name="incidentId" value="@Model.Id" />
+                <div class="col-md-9"><input type="file" name="files" class="form-control" multiple accept=".jpg,.jpeg,.png,.pdf" /></div>
+                <div class="col-md-3"><button class="btn btn-primary w-100">Upload</button></div>
+            </form>
+        </div>
+    }
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-4" onsubmit="return confirm('Delete this incident permanently?');">
+        <button class="btn btn-outline-danger btn-sm">Delete incident</button>
+    </form>
+}

@@ -1,0 +1,17 @@
+@model CapaAction
+@using Microsoft.AspNetCore.Mvc.Rendering
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="2" class="form-control"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="AssignedToWorkerId" class="form-label"></label>
+        <select asp-for="AssignedToWorkerId" class="form-select" asp-items="(SelectList)ViewBag.Workers"><option value="">-- Select employee --</option></select>
+        <span asp-validation-for="AssignedToWorkerId" class="text-danger"></span></div>
+    <div class="col-md-3"><label asp-for="DueDate" class="form-label"></label><input asp-for="DueDate" type="date" class="form-control" /><span asp-validation-for="DueDate" class="text-danger"></span></div>
+    @if (ViewData["ShowStatus"] is true)
+    {
+        <div class="col-md-3"><label asp-for="Status" class="form-label"></label><select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<CapaStatus>()"></select></div>
+        <div class="col-12"><label asp-for="CompletionNotes" class="form-label"></label><textarea asp-for="CompletionNotes" rows="2" class="form-control"></textarea><span asp-validation-for="CompletionNotes" class="text-danger"></span></div>
+        <div class="col-12"><div class="form-check"><input asp-for="IssueResolved" class="form-check-input" /><label asp-for="IssueResolved" class="form-check-label"></label>
+            <div class="form-text">Set the status to <strong>Verified</strong> after confirming on site that the issue is resolved.</div></div></div>
+    }
+</div>

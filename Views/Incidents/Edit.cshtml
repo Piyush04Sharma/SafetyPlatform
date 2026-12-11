@@ -1,0 +1,15 @@
+@model Incident
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Edit Incident";
+    ViewData["ShowStatus"] = true;
+}
+<h2>Edit Incident #@Model.Id</h2>
+<div class="card shadow-sm"><div class="card-body">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_IncidentForm" model="Model" view-data="ViewData" />
+        <div class="mt-4"><button class="btn btn-primary" type="submit">Save changes</button> <a class="btn btn-light" asp-action="Index">Cancel</a></div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

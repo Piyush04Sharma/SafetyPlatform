@@ -1,0 +1,11 @@
+@model Worker
+@{ ViewData["Title"] = "Edit Worker"; }
+<h2>Edit Worker</h2>
+<div class="card shadow-sm"><div class="card-body">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_WorkerForm" model="Model" />
+        <div class="mt-4"><button class="btn btn-primary" type="submit">Save</button> <a class="btn btn-light" asp-action="Index">Cancel</a></div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

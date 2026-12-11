@@ -1,0 +1,17 @@
+@model IEnumerable<TrainingAttendance>
+@{ ViewData["Title"] = "Certification Tracker"; }
+<h2><i class="bi bi-award"></i> Certification Expiry Tracker</h2>
+<div class="card shadow-sm mt-3"><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>Employee</th><th>Department</th><th>Course</th><th>Completed</th><th>Expires</th><th>Status</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        var days = (a.ExpiryDate!.Value.Date - DateTime.Today).Days;
+        <tr class="@(days < 0 ? "table-danger" : days <= 30 ? "table-warning" : "")">
+            <td>@a.Worker?.EmployeeCode - @a.Worker?.FullName</td><td>@a.Worker?.Department?.Name</td>
+            <td>@a.TrainingSession?.Title</td><td>@a.CompletedOn?.ToString("dd MMM yyyy")</td><td>@a.ExpiryDate.Value.ToString("dd MMM yyyy")</td>
+            <td>@(days < 0 ? "Expired " + (-days) + " days ago" : days <= 30 ? "Expires in " + days + " days" : "Valid")</td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted py-3">No completed trainings.</td></tr> }
+    </tbody></table></div></div>

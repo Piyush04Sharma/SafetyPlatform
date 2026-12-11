@@ -1,0 +1,16 @@
+@model Investigation
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Update Investigation";
+    ViewData["ShowStatus"] = true;
+}
+<h2>Update Investigation</h2>
+<p class="text-muted">Incident: <strong>@ViewBag.IncidentTitle</strong></p>
+<div class="card shadow-sm"><div class="card-body">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_InvestigationForm" model="Model" view-data="ViewData" />
+        <div class="mt-4"><button class="btn btn-primary" type="submit">Save</button> <a class="btn btn-light" asp-action="Index">Cancel</a></div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
